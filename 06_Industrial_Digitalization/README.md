@@ -40,15 +40,16 @@
 1. [Executive Overview](#executive-overview)
 2. [The Problem](#the-problem-a-shop-floor-bottleneck)
 3. [The Solution](#the-solution)
-4. [AI Smart Search (New)](#ai-smart-search-new)
-5. [Key Features](#key-features)
-6. [User Workflow](#user-workflow-step-by-step)
-7. [System Architecture](#system-architecture)
-8. [Data Schema](#data-schema)
-9. [Key Engineering Decisions](#key-engineering-decisions)
-10. [Operational Impact](#operational-impact)
-11. [Skills Demonstrated](#skills-demonstrated)
-12. [Confidentiality Disclaimer](#confidentiality-disclaimer)
+4. [Live Demo](#live-demo)
+5. [AI Smart Search (New)](#ai-smart-search-new)
+6. [Key Features](#key-features)
+7. [User Workflow](#user-workflow-step-by-step)
+8. [System Architecture](#system-architecture)
+9. [Data Schema](#data-schema)
+10. [Key Engineering Decisions](#key-engineering-decisions)
+11. [Operational Impact](#operational-impact)
+12. [Skills Demonstrated](#skills-demonstrated)
+13. [Confidentiality Disclaimer](#confidentiality-disclaimer)
 
 ---
 
@@ -97,6 +98,14 @@ Two complementary ways to find a part:
 
 ---
 
+## Live Demo
+
+Short walkthrough: search → open item → verify photo → add / edit a part.
+
+[Open the demo video directly](https://github.com/Ahmedmosaafan/MY-PORTFOLIO/raw/main/06_Industrial_Digitalization/assets/spare_parts_app_demo.mp4)
+
+---
+
 ## AI Smart Search (New)
 
 ### 1. Semantic Text Search
@@ -142,7 +151,7 @@ The Apps Script reads the image from Google Drive, converts it to **Base64** (`i
 | **Photo & Nameplate Search** | Camera capture of the part or its label; Gemini Vision reads brand, model, and specs and maps them to a catalog code | Identifies a part from what the technician is holding |
 | **Text + Photo Fusion** | Combine a description and an image in one query | Higher-quality matches on ambiguous parts |
 | **Live Search Status** | An in-form status field shows progress while the AI works | Clear feedback, no guessing |
-| Sub-5-Second Catalog Lookup | Instant search and filtering by name, description, or category (Sensors, Pneumatics, Temperature Controllers, Valves, Motors, PLC Modules) | Removes the ~20-minute wait for a part code |
+| Fast Catalog Lookup (< 10 seconds) | Instant search and filtering by name, description, or category (Sensors, Pneumatics, Temperature Controllers, Valves, Motors, PLC Modules) | Removes the ~20-minute wait for a part code |
 | Visual Verification | A reference photo is attached to every component | Prevents wrong-part selection and installation errors |
 | Bilingual Records (EN / AR) | Every field labeled in both languages; each part has English and Arabic names | Usable by the whole maintenance crew |
 | Field Data Entry | Quick-add via the **+** button, with real-time cloud sync | The catalog keeps growing without a separate admin step |
@@ -157,39 +166,40 @@ The Apps Script reads the image from Google Drive, converts it to **Base64** (`i
 
 ### Part A: AI Smart Search by Text or Photo
 
-**Step 1: Open AI Smart Search**
-From the main catalog grid, the technician taps the **AI Smart Search** tab (the Arabic label reads *بحث ذكي*) in the bottom navigation. The **+** button remains available for adding new parts.
+<table>
+<tr>
+<td align="center" valign="top"><img src="assets/ai_1_catalog_marked.png" alt="Catalog with the AI Smart Search tab highlighted" width="175"><br><sub><b>1. Open AI Smart Search</b></sub></td>
+<td align="center" valign="top"><img src="assets/ai_2_form_marked.png" alt="AI search form" width="175"><br><sub><b>2. Describe or photograph</b></sub></td>
+<td align="center" valign="top"><img src="assets/ai_3_photo_source_marked.png" alt="Photo source selection" width="175"><br><sub><b>3. Choose photo source</b></sub></td>
+<td align="center" valign="top"><img src="assets/ai_4_photo_added_marked.png" alt="Photo added, ready to search" width="175"><br><sub><b>4. Review and Save</b></sub></td>
+<td align="center" valign="top"><img src="assets/ai_5_results_marked.png" alt="AI-matched result" width="175"><br><sub><b>5. Open the match</b></sub></td>
+</tr>
+</table>
 
-![Catalog with the AI Smart Search tab highlighted](assets/ai_1_catalog_marked.png)
+1. **Open AI Smart Search.** From the main catalog grid, tap the **AI Smart Search** tab (Arabic label *بحث ذكي*) in the bottom navigation. The **+** button stays available for adding new parts.
+2. **Describe the part or take a photo.** Type a description in plain shop-floor words (AR or EN), or tap the camera icon to photograph the part or its nameplate. A **Status** field shows live progress while the AI searches.
+3. **Choose the photo source.** Take a new photo on the spot, or pick an existing one from the phone.
+4. **Review the photo and search.** The photo can be removed or retaken. The text box is optional, and adding a description improves the match. Tap **Save** to submit the query to the AI backend.
+5. **Open the AI-matched part.** Matching parts appear as cards. If the result has not appeared yet, tap **Refresh**. Tapping a card opens the full item detail, where the technician verifies photo, description, and source page.
 
-**Step 2: Describe the Part or Take a Photo**
-A simple form opens. The technician can type a description in plain shop-floor words (AR or EN), or tap the camera icon to photograph the part or its nameplate. A **Status** field shows live progress while the AI searches.
-
-![AI search form with description box, camera button, and status field](assets/ai_2_form_marked.png)
-
-**Step 3: Choose the Photo Source**
-The technician either takes a new photo on the spot or picks an existing one from the phone.
-
-![Photo source selection: Take a Photo or Choose from Existing](assets/ai_3_photo_source_marked.png)
-
-**Step 4: Review the Photo and Search**
-The captured photo is previewed and can be removed or retaken. The text box is optional, and adding a description improves the match. Tapping **Save** submits the query to the AI backend.
-
-![Photo added to the AI search form, ready to submit](assets/ai_4_photo_added_marked.png)
-
-**Step 5: Open the AI-Matched Part**
-The matching parts appear as cards. If the result has not appeared yet, the **Refresh** button updates the list. Tapping a card opens the full item detail, where the technician verifies photo, description, and source page.
-
-![AI results screen with the matched part highlighted](assets/ai_5_results_marked.png)
-
-*(Part identifiers and labels in the screenshots are redacted for confidentiality.)*
+*Part identifiers and labels in the screenshots are redacted for confidentiality.*
 
 ### Part B: Classic Catalog Workflow
 
-1. **Browse, search & filter:** photo card grid, search icon, category filters.
-2. **Open item detail & verify:** reference photo, EN/AR name, item code, description, category, source page.
-3. **Add a new part from the field:** tap **+**, fill the form (Item Code and Image mandatory), capture the photo, and save to sync to the cloud.
-4. **Edit or correct a part:** reopen the form pre-filled from the detail view, amend any field, retake or remove the photo, and save.
+<table>
+<tr>
+<td align="center" valign="top"><img src="https://raw.githubusercontent.com/Ahmedmosaafan/MY-PORTFOLIO/main/06_Industrial_Digitalization/assets/spare_parts_catalog_marked.png" alt="Main catalog grid" width="210"><br><sub><b>1. Browse and filter</b></sub></td>
+<td align="center" valign="top"><img src="https://raw.githubusercontent.com/Ahmedmosaafan/MY-PORTFOLIO/main/06_Industrial_Digitalization/assets/item_details_marked_.png" alt="Item detail view" width="210"><br><sub><b>2. Verify the part</b></sub></td>
+<td align="center" valign="top"><img src="https://raw.githubusercontent.com/Ahmedmosaafan/MY-PORTFOLIO/main/06_Industrial_Digitalization/assets/add_form_marked.png" alt="Add new item form" width="210"><br><sub><b>3. Add from the field</b></sub></td>
+<td align="center" valign="top"><img src="https://raw.githubusercontent.com/Ahmedmosaafan/MY-PORTFOLIO/main/06_Industrial_Digitalization/assets/edit_form_marked.png" alt="Edit item form" width="210"><br><sub><b>4. Edit or correct</b></sub></td>
+</tr>
+</table>
+
+1. **Browse, search & filter the catalog.** Every component appears as a photo card, so parts are recognized at a glance. Use the search icon or filter by category. The highlighted **+** button opens the quick-add workflow.
+2. **Open the item detail view and verify the part.** See the reference photo, English and Arabic name, item code, technical description, category, and source catalog page. Authorized users can edit any field via the highlighted button. *(Identifiers redacted for confidentiality.)*
+3. **Add a new part from the field.** Tap **+** to open a streamlined form. Item Code and Image are mandatory. The camera button captures the photo on the spot, and Save syncs the record to the cloud so every technician sees it.
+4. **Edit or correct an existing part.** The edit action reopens the same form pre-filled. Amend any field, remove or retake the photo, and Save applies the changes across the shared catalog.
+
 
 ### Workflow at a Glance
 
@@ -267,10 +277,11 @@ A clean 3-tier core, maintainable by plant personnel, plus a serverless AI layer
 
 | Field | Type | Description |
 |---|---|---|
+| ID | Text | Unique row identifier |
 | Question | Text (optional) | Free-text description of the part, AR or EN |
 | Image | Image (optional) | Photo of the part or its nameplate, stored in Google Drive |
 | Status | Text | Live progress shown to the user while the AI searches |
-| Result | Text / Ref | Ranked matching catalog codes returned by the AI |
+| AI_Codes | Text | Ranked matching catalog codes returned by the AI |
 
 Field names reflect the real schema. All values in this repository are sanitized placeholders.
 
@@ -327,14 +338,8 @@ Industrial Digitalization · Maintenance Engineering · MTTR / MTTI Analysis · 
 
 This repository is public. All records, part names, item codes, descriptions, and images in the screenshots and examples use sanitized or placeholder data, and identifying codes have been redacted. No real ERP codes, internal inventory quantities, prices, or sensitive warehouse information are included. Catalog size and user count are stated only as general project scale. This case study documents the engineering approach and system design only.
 
-
 ---
 
-## Confidentiality Disclaimer
-
-This repository is public. **All records, part names, item codes, descriptions, and images shown in the screenshots and examples use sanitized or placeholder data, and identifying codes have been redacted.** No real ERP codes, internal inventory quantities, prices, or sensitive company warehouse information are included. The catalog size and user count are stated only as general project scale. This case study documents the **engineering approach and system design only**.
-
----
 
 <div align="center">
 
