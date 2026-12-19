@@ -1,20 +1,18 @@
-<div align="center">
+# Industrial Spare-Parts Catalog & AI Lookup System
 
-# Industrial Spare-Parts Catalog & Lookup System
-
-### A mobile-first, bilingual digital catalog that cuts spare-part identification time during machine breakdowns
+**A mobile-first, bilingual (EN/AR) spare-parts catalog with Gemini-powered semantic and photo search, built to cut part-identification time during machine breakdowns.**
 
 ![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20Android-blue)
 ![Built With](https://img.shields.io/badge/Built%20With-Google%20AppSheet-4285F4)
-![Database](https://img.shields.io/badge/Database-Microsoft%20Excel-217346)
+![AI](https://img.shields.io/badge/AI-Gemini%20API%20(Vision%20%2B%20Text)-8E75B2)
+![Automation](https://img.shields.io/badge/Automation-Google%20Apps%20Script-34A853)
+![Database](https://img.shields.io/badge/Database-Google%20Sheets-0F9D58)
 ![Storage](https://img.shields.io/badge/Asset%20Storage-Google%20Drive-FBBC04)
 ![Status](https://img.shields.io/badge/Status-Deployed-success)
 
 **Author:** Ahmed M. Saafan, B.Sc. Mechatronics Engineering, Fayoum University (Class of 2026)
-**Context:** Industrial Maintenance & Automation Internship (2 months), Edita Food Industries
+**Context:** Industrial Maintenance & Automation Internship, Edita Food Industries
 **Portfolio path:** `MY-PORTFOLIO / 06_Industrial_Digitalization`
-
-</div>
 
 ---
 
@@ -22,15 +20,16 @@
 
 | | |
 |---|---|
-| **Problem** | Technicians had to search paper files or wait for the storekeeper to look up a part code, which took **at least ~20 minutes** per request. That time counts directly toward machine repair time (MTTR). |
-| **Solution** | A mobile-first, photo-backed, bilingual (EN/AR) spare-parts catalog with search, filtering, and offline access, built and deployed independently. |
-| **Result** | Part lookup in **under 10 seconds** from the technician's phone, with no dependency on paper files or on the storekeeper's computer. |
+| **Problem** | Technicians searched paper files or waited for the storekeeper to look up a part code, at least ~20 minutes per request. That time counts directly toward machine repair time (MTTR). |
+| **Solution** | A photo-backed, bilingual spare-parts catalog with search, filtering, offline access, and an **AI Smart Search** that understands shop-floor language and even a photo of the part or its nameplate. |
+| **Result** | Part identification from the technician's own phone in seconds, with no dependency on paper files or on the storekeeper's computer. |
 
 | Metric | Value |
 |---|---|
-| Active users | **6 maintenance technicians** |
-| Catalog size | **~500 parts**, expandable at any time through in-app entry |
-| Lookup time | **< 10 seconds** (search or category filter) |
+| Active users | 6 maintenance technicians |
+| Catalog size | ~500 parts, expandable at any time through in-app entry |
+| Classic lookup | < 10 seconds (search or category filter) |
+| **AI lookup** | **Describe the part in plain words, or snap a photo/nameplate, and get ranked matching catalog codes** |
 | Platforms | iOS and Android |
 | Delivery | Designed, built, and deployed solo within a 2-month internship |
 
@@ -39,11 +38,11 @@
 ## Table of Contents
 
 1. [Executive Overview](#executive-overview)
-2. [The Problem: A Shop-Floor Bottleneck](#the-problem-a-shop-floor-bottleneck)
+2. [The Problem](#the-problem-a-shop-floor-bottleneck)
 3. [The Solution](#the-solution)
-4. [Live Demo](#live-demo)
+4. [AI Smart Search (New)](#ai-smart-search-new)
 5. [Key Features](#key-features)
-6. [User Workflow (Step by Step)](#user-workflow-step-by-step)
+6. [User Workflow](#user-workflow-step-by-step)
 7. [System Architecture](#system-architecture)
 8. [Data Schema](#data-schema)
 9. [Key Engineering Decisions](#key-engineering-decisions)
@@ -55,58 +54,83 @@
 
 ## Executive Overview
 
-During my 2-month Industrial Maintenance & Automation internship at **Edita Food Industries**, I independently designed, built, and deployed a **mobile Spare-Parts Catalog Application** for maintenance technicians.
+During my 2-month Industrial Maintenance & Automation internship at Edita Food Industries, I independently designed, built, and deployed a mobile Spare-Parts Catalog for maintenance technicians. It replaces paper files and storekeeper lookups with a single searchable, photo-backed, bilingual catalog that works on any phone, including production halls with weak coverage.
 
-The tool replaces paper files and storekeeper lookups with a single searchable, photo-backed, bilingual (English/Arabic) catalog that works on any phone, including inside production halls with weak network coverage. It is in active use by a team of **6 technicians** and currently holds **~500 parts**, a number that grows as technicians add parts directly from the field.
+After the first release, I extended it with an **AI layer**: technicians can now describe a part in their own words (Arabic or English, slang or workshop terms) or **photograph the part or its nameplate**, and a Gemini-powered backend matches it to the official catalog codes.
 
-> **In one sentence:** I turned a slow, paper-and-person-dependent spare-parts lookup into a structured, searchable, mobile-first digital system, designed, built, and deployed end to end as a solo intern project.
+> **In one sentence:** I turned a slow, paper-and-person-dependent spare-parts lookup into a mobile, AI-assisted identification system, designed, built, and deployed end to end as a solo intern project.
 
 | | |
 |---|---|
 | **Role** | Sole designer, developer, and deployer |
 | **Duration** | 2-month internship |
-| **Domain** | Industrial maintenance, digitalization, CMMS-adjacent tooling |
-| **Approach** | Low-code, 3-tier architecture, rapid iteration with end users |
+| **Domain** | Industrial maintenance, digitalization, CMMS-adjacent tooling, applied AI |
+| **Approach** | Low-code 3-tier core + serverless AI layer, rapid iteration with end users |
 
 ---
 
 ## The Problem: A Shop-Floor Bottleneck
 
-During **urgent machine breakdowns** and **preventive maintenance shifts**, technicians lost valuable time on a task that should take seconds: *identifying the right spare part and its code.*
+During urgent breakdowns and preventive maintenance, technicians lost valuable time identifying the right spare part and its code. They had two options, both slow:
 
-To find a part code, technicians had two options, both slow:
-
-- **Search through paper files** by hand, or
-- **Ask the storekeeper**, who would look it up on his computer. Getting the answer took **at least ~20 minutes**.
+- Search through paper files by hand, or
+- Ask the storekeeper to look it up on his computer, with an answer taking at least ~20 minutes.
 
 On top of the delay:
 
-- Specifications, models, and part references were **scattered across files and individuals**.
-- Without a visual reference, there was a real risk of **selecting or installing the wrong part**.
+- Specifications, models, and references were scattered across files and individuals.
+- Without a visual reference, there was a real risk of installing the wrong part.
+- **Technicians rarely remember official names.** They say "the small blue sensor" or "the throttle thing", and keyword search fails on that language.
 
-Because this waiting happens while the machine is down, those ~20 minutes are **part of the Mean Time To Repair (MTTR)**, which makes them the most expensive minutes of the breakdown.
+Because this waiting happens while the machine is down, those minutes are part of **Mean Time To Repair (MTTR)**.
 
 ---
 
 ## The Solution
 
-A **mobile-first Spare-Parts Catalog Application** built around one design goal: **get a technician from "what part do I need?" to a verified answer in under 5 seconds, on the shop floor, with one hand.**
+A mobile-first catalog built around one goal: get a technician from "what part do I need?" to a verified answer in seconds, on the shop floor, with one hand.
 
-Every design choice (search-first UI, photo verification, bilingual labels, offline caching, quick-add entry) follows from observing how technicians actually work during a breakdown.
+Two complementary ways to find a part:
+
+1. **Classic catalog:** photo card grid, search, and category filters for technicians who know what they are looking for.
+2. **AI Smart Search:** for technicians who do *not* know the code or official name. They describe it or photograph it, and the AI does the matching.
 
 ---
 
-## Live Demo
+## AI Smart Search (New)
 
-<div align="center">
+### 1. Semantic Text Search
 
-<video src="https://github.com/Ahmedmosaafan/MY-PORTFOLIO/raw/main/06_Industrial_Digitalization/assets/spare_parts_app_demo.mp4" controls muted width="320"></video>
+Technicians type a description the way they actually talk: plain Arabic or English, slang, or workshop shorthand. A Google Apps Script backend sends the query to the **Gemini API** (`gemini-3.5-flash-lite`), which interprets the *intent* and matches it against the official catalog `Code` values. It returns matching or **alternative** codes, **ranked from closest to furthest match**.
 
-*Short walkthrough: search → open item → verify photo → add / edit a part.*
+### 2. Multimodal Search (Vision + Text)
 
-**[Open the demo video directly](https://github.com/Ahmedmosaafan/MY-PORTFOLIO/raw/main/06_Industrial_Digitalization/assets/spare_parts_app_demo.mp4)**
+An `Image` column added to the `AI_Chat` table lets the technician:
 
-</div>
+- photograph the **part itself**, or
+- photograph its **metal nameplate / label** (for example, a DATALOGIC sensor), straight from the phone camera inside AppSheet, or
+- **combine** a photo with a text description for a better match.
+
+The Apps Script reads the image from Google Drive, converts it to **Base64** (`inline_data`), and sends it to Gemini. Gemini reads model numbers, brands, and specifications off the image and maps them to the matching catalog code.
+
+### AI Search Flow
+
+```
+ Technician                AppSheet                 Apps Script               Gemini API
+     │                         │                         │                        │
+     │  text and/or photo      │                         │                        │
+     │────────────────────────▶│  new row in AI_Chat     │                        │
+     │                         │────────────────────────▶│                        │
+     │                         │                         │ read image from Drive  │
+     │                         │                         │ → Base64 inline_data   │
+     │                         │                         │───────────────────────▶│
+     │                         │                         │   read brand / model / │
+     │                         │                         │   specs, match catalog │
+     │                         │                         │◀───────────────────────│
+     │                         │  ranked matching codes  │                        │
+     │   AI-matched part cards │◀────────────────────────│                        │
+     │◀────────────────────────│                         │                        │
+```
 
 ---
 
@@ -114,74 +138,58 @@ Every design choice (search-first UI, photo verification, bilingual labels, offl
 
 | Feature | What it does | Why it matters |
 |---|---|---|
-| **Sub-5-Second Lookup** | Instant search plus multi-criteria filtering by component name, technical description, or subsystem category (**Sensors, Pneumatics, Temperature Controllers, Valves, Motors, PLC Modules**) | Removes the ~20-minute wait for a part code during breakdowns |
-| **Visual Verification** | A reference photo, taken on the floor, is attached to every component entry | Prevents wrong-part selection and installation errors |
-| **Bilingual Records (EN / AR)** | Every field is labeled in English and Arabic, and each part carries both an English and an Arabic name | Usable by the whole maintenance crew, not only English readers |
-| **Field Data Entry** | Quick-add workflow via the **`+`** button lets authorized engineers and technicians add parts straight from their phone, with real-time cloud synchronization | The catalog (~500 parts today) keeps growing without a separate admin step |
-| **In-App Editing** | Any field of an existing part can be corrected from its detail screen, including retaking the photo | Errors are fixed at the source, immediately |
-| **Source Traceability** | Each record stores the manufacturer catalog file and page it was derived from | Every entry can be audited back to its documentation |
-| **Mandatory-Field Validation** | Item Code and Image are required before a record can be saved | Prevents incomplete, unverifiable entries |
-| **Offline Caching** | Part photos and details are cached for use in areas with weak connectivity | Reliable access inside production halls |
+| **AI Semantic Search** | Understands plain, slang, or shop-floor descriptions (AR/EN) and returns official codes ranked by closeness | Finds parts even when the technician doesn't know the official name |
+| **Photo & Nameplate Search** | Camera capture of the part or its label; Gemini Vision reads brand, model, and specs and maps them to a catalog code | Identifies a part from what the technician is holding |
+| **Text + Photo Fusion** | Combine a description and an image in one query | Higher-quality matches on ambiguous parts |
+| **Live Search Status** | An in-form status field shows progress while the AI works | Clear feedback, no guessing |
+| Sub-5-Second Catalog Lookup | Instant search and filtering by name, description, or category (Sensors, Pneumatics, Temperature Controllers, Valves, Motors, PLC Modules) | Removes the ~20-minute wait for a part code |
+| Visual Verification | A reference photo is attached to every component | Prevents wrong-part selection and installation errors |
+| Bilingual Records (EN / AR) | Every field labeled in both languages; each part has English and Arabic names | Usable by the whole maintenance crew |
+| Field Data Entry | Quick-add via the **+** button, with real-time cloud sync | The catalog keeps growing without a separate admin step |
+| In-App Editing | Any field can be corrected from the detail screen, including retaking the photo | Errors fixed at the source |
+| Source Traceability | Each record stores the manufacturer catalog file and page | Every entry can be audited |
+| Mandatory-Field Validation | Item Code and Image required before saving | Prevents incomplete, unverifiable entries |
+| Offline Caching | Part photos and details cached for weak-signal areas | Reliable inside production halls |
 
 ---
 
 ## User Workflow (Step by Step)
 
-### Step 1: Browse, Search & Filter the Catalog
+### Part A: AI Smart Search by Text or Photo
 
-The main catalog presents every component as a photo card grid, so parts are recognized at a glance. Technicians use the search icon or filter by category. The **`+` button** (highlighted) is the entry point for adding new parts in the field.
+**Step 1: Open AI Smart Search**
+From the main catalog grid, the technician taps the **AI Smart Search** tab (the Arabic label reads *بحث ذكي*) in the bottom navigation. The **+** button remains available for adding new parts.
 
-<div align="center">
+![Catalog with the AI Smart Search tab highlighted](assets/ai_1_catalog_marked.png)
 
-<img src="https://raw.githubusercontent.com/Ahmedmosaafan/MY-PORTFOLIO/main/06_Industrial_Digitalization/assets/spare_parts_catalog_marked.png" alt="Main catalog grid view with the + button highlighted" width="300"/>
+**Step 2: Describe the Part or Take a Photo**
+A simple form opens. The technician can type a description in plain shop-floor words (AR or EN), or tap the camera icon to photograph the part or its nameplate. A **Status** field shows live progress while the AI searches.
 
-*Main catalog grid view. The highlighted `+` button opens the quick-add workflow.*
+![AI search form with description box, camera button, and status field](assets/ai_2_form_marked.png)
 
-</div>
+**Step 3: Choose the Photo Source**
+The technician either takes a new photo on the spot or picks an existing one from the phone.
 
----
+![Photo source selection: Take a Photo or Choose from Existing](assets/ai_3_photo_source_marked.png)
 
-### Step 2: Open the Item Detail View & Verify the Part
+**Step 4: Review the Photo and Search**
+The captured photo is previewed and can be removed or retaken. The text box is optional, and adding a description improves the match. Tapping **Save** submits the query to the AI backend.
 
-Selecting a card opens the detail view: reference photo, English and Arabic part name, item code, technical description, category, and the source catalog page. The technician can visually confirm the part *before* heading to the warehouse or installing it. The highlighted button lets authorized users edit any field.
+![Photo added to the AI search form, ready to submit](assets/ai_4_photo_added_marked.png)
 
-<div align="center">
+**Step 5: Open the AI-Matched Part**
+The matching parts appear as cards. If the result has not appeared yet, the **Refresh** button updates the list. Tapping a card opens the full item detail, where the technician verifies photo, description, and source page.
 
-<img src="https://raw.githubusercontent.com/Ahmedmosaafan/MY-PORTFOLIO/main/06_Industrial_Digitalization/assets/item_details_marked_.png" alt="Item detail view with edit button highlighted" width="300"/>
+![AI results screen with the matched part highlighted](assets/ai_5_results_marked.png)
 
-*Item detail view (identifiers redacted for confidentiality).*
+*(Part identifiers and labels in the screenshots are redacted for confidentiality.)*
 
-</div>
+### Part B: Classic Catalog Workflow
 
----
-
-### Step 3: Add a New Part from the Field
-
-Authorized users tap **`+`** to open a streamlined form. **Item Code** and **Image** are mandatory. The camera button captures the part photo on the spot, and **Save** syncs the record to the cloud so every technician sees it.
-
-<div align="center">
-
-<img src="https://raw.githubusercontent.com/Ahmedmosaafan/MY-PORTFOLIO/main/06_Industrial_Digitalization/assets/add_form_marked.png" alt="Add new item form with required fields" width="300"/>
-
-*Add New Item form with required-field validation and in-app camera capture.*
-
-</div>
-
----
-
-### Step 4: Edit or Correct an Existing Part
-
-From the detail view, the edit action reopens the same form pre-filled. Any field can be amended and the photo can be removed or retaken. **Save** applies the changes across the shared catalog.
-
-<div align="center">
-
-<img src="https://raw.githubusercontent.com/Ahmedmosaafan/MY-PORTFOLIO/main/06_Industrial_Digitalization/assets/edit_form_marked.png" alt="Edit item form with photo retake" width="300"/>
-
-*Edit mode: change any field, retake or remove the photo, then save.*
-
-</div>
-
----
+1. **Browse, search & filter:** photo card grid, search icon, category filters.
+2. **Open item detail & verify:** reference photo, EN/AR name, item code, description, category, source page.
+3. **Add a new part from the field:** tap **+**, fill the form (Item Code and Image mandatory), capture the photo, and save to sync to the cloud.
+4. **Edit or correct a part:** reopen the form pre-filled from the detail view, amend any field, retake or remove the photo, and save.
 
 ### Workflow at a Glance
 
@@ -189,50 +197,53 @@ From the detail view, the edit action reopens the same form pre-filled. Any fiel
  Breakdown / PM task
         │
         ▼
- ┌──────────────┐    ┌────────────────┐    ┌────────────────────┐
- │ Search or    │───▶│ Open item      │───▶│ Verify photo +     │
- │ filter by    │    │ detail view    │    │ description +      │
- │ category     │    │                │    │ source page        │
- └──────────────┘    └────────────────┘    └─────────┬──────────┘
-                                                      │
-                          Part not listed /           ▼
-                          data incorrect?      Retrieve & install
-                     ┌────────────────────┐    the correct part
-                     │ "+" add new part   │
-                     │ or edit entry      │
-                     │ (auto-synced)      │
-                     └────────────────────┘
+ Know the part?
+   ├── Yes ──▶ Search / filter by category ──┐
+   │                                          ▼
+   └── No ───▶ AI Smart Search ─────▶ Open item detail
+               (describe it or                 │
+                photo of part/nameplate)       ▼
+                                      Verify photo + description
+                                      + source page
+                                               │
+                         Part missing /        ▼
+                         data wrong?    Retrieve & install the correct part
+                  ┌────────────────────┐
+                  │ "+" add or edit    │
+                  │ entry (auto-synced)│
+                  └────────────────────┘
 ```
 
 ---
 
 ## System Architecture
 
-The system follows a clean **3-tier architecture**, with each tier chosen to be maintainable by plant personnel without specialized development skills.
+A clean 3-tier core, maintainable by plant personnel, plus a serverless AI layer.
 
 | Tier | Layer | Technology | Responsibility |
-|:---:|---|---|---|
-| **1** | **Presentation / Mobile UI** | **Google AppSheet** (cross-platform iOS/Android no-code interface) | Search, filtering, detail views, add/edit forms, camera capture, offline cache |
-| **2** | **Database Engine** | **Microsoft Excel** (structured relational tables) | Stores part records: code, bilingual names, description, category, source, image reference |
-| **3** | **Asset Storage** | **Google Drive** (indexed image repository) | Hosts component reference photos |
+|---|---|---|---|
+| 1 | Presentation / Mobile UI | Google AppSheet (iOS/Android) | Search, filtering, detail views, add/edit forms, camera capture, offline cache, AI search form and results |
+| 2 | Database Engine | Google Sheets (structured tables: `Spare_Parts`, `AI_Chat`) | Part records, AI queries, and results |
+| 3 | Asset Storage | Google Drive (indexed image repository) | Component reference photos and AI-query photos |
+| **AI** | **Intelligence Layer** | **Google Apps Script + Gemini API (`gemini-3.5-flash-lite`)** | **Reads text/photos, calls Gemini (text + vision), matches against catalog `Code`, returns ranked results** |
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  TIER 1: PRESENTATION                                       │
-│  Google AppSheet (iOS / Android)                            │
+│  TIER 1: PRESENTATION  ·  Google AppSheet (iOS / Android)   │
 │  Search · Filter · Detail · Add/Edit · Camera · Offline     │
-└───────────────────────────┬─────────────────────────────────┘
-                            │  real-time sync
-                            ▼
+│  AI Smart Search form + results                             │
+└───────────────┬─────────────────────────────┬───────────────┘
+                │ real-time sync              │ AI query (text / photo)
+                ▼                             ▼
+┌───────────────────────────┐   ┌─────────────────────────────┐
+│ TIER 2: DATABASE          │   │ AI LAYER                    │
+│ Google Sheets             │◀──│ Apps Script ⇄ Gemini API    │
+│ Spare_Parts · AI_Chat     │   │ Text + Vision matching      │
+└───────────────┬───────────┘   └──────────────┬──────────────┘
+                │ Image reference               │ reads image
+                ▼                               ▼
 ┌─────────────────────────────────────────────────────────────┐
-│  TIER 2: DATABASE ENGINE                                    │
-│  Microsoft Excel: structured relational tables              │
-└───────────────────────────┬─────────────────────────────────┘
-                            │  Image reference
-                            ▼
-┌─────────────────────────────────────────────────────────────┐
-│  TIER 3: ASSET STORAGE                                      │
-│  Google Drive: indexed component image repository           │
+│  TIER 3: ASSET STORAGE  ·  Google Drive (image repository)  │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -240,85 +251,82 @@ The system follows a clean **3-tier architecture**, with each tier chosen to be 
 
 ## Data Schema
 
-A single, flat, well-typed table keeps the data model simple to maintain and fast to query, even as the catalog grows past its current ~500 records.
+### `Spare_Parts` (catalog table)
 
-```
-┌────────────────────────────────────────────────────────────────┐
-│                     SPARE_PARTS (table)                        │
-├──────────────────────┬───────────────┬─────────────────────────┤
-│ Field                │ Type          │ Description             │
-├──────────────────────┼───────────────┼─────────────────────────┤
-│ [PK] Item_Code (req.)│ Text          │ Unique part identifier  │
-│ Part_Name_EN         │ Text          │ English component name  │
-│ Part_Name_AR         │ Text          │ Arabic component name   │
-│ Part_Description_EN  │ Text          │ Technical description / │
-│                      │               │ manufacturer part no.   │
-│ Category_Type        │ Enum          │ Sensors | Pneumatics |  │
-│                      │               │ Temp. Controllers |     │
-│                      │               │ Valves | Motors |       │
-│                      │               │ PLC Modules             │
-│ Source_File_Page     │ Text          │ Origin catalog file/page│
-│ Image        (req.)  │ Image         │ -> Google Drive file    │
-└──────────────────────┴───────────────┴─────────────────────────┘
-```
+| Field | Type | Description |
+|---|---|---|
+| **[PK] Item_Code** (req.) | Text | Unique part identifier |
+| Part_Name_EN | Text | English component name |
+| Part_Name_AR | Text | Arabic component name |
+| Part_Description_EN | Text | Technical description / manufacturer part no. |
+| Category_Type | Enum | Sensors, Pneumatics, Temp. Controllers, Valves, Motors, PLC Modules |
+| Source_File_Page | Text | Origin catalog file and page |
+| Image (req.) | Image | Link to Google Drive file |
 
-> Field names reflect the real schema. All **values** shown in this repository are sanitized placeholders (see [Confidentiality Disclaimer](#confidentiality-disclaimer)).
+### `AI_Chat` (AI query table)
+
+| Field | Type | Description |
+|---|---|---|
+| Question | Text (optional) | Free-text description of the part, AR or EN |
+| Image | Image (optional) | Photo of the part or its nameplate, stored in Google Drive |
+| Status | Text | Live progress shown to the user while the AI searches |
+| Result | Text / Ref | Ranked matching catalog codes returned by the AI |
+
+Field names reflect the real schema. All values in this repository are sanitized placeholders.
 
 ---
 
 ## Key Engineering Decisions
 
-### 1. Offline-First Capability
-Factory production halls are often **network dead zones**. Rather than assuming connectivity, I configured **offline data caching** so part details and reference photos remain available without a signal. Changes sync when the connection returns. A catalog that fails exactly where it is needed is worse than none, so reliability on the shop floor was the top priority.
-
-### 2. Standardized Naming Taxonomy
-Search is only as good as the data behind it. I defined a **consistent naming convention and a fixed category taxonomy** (Sensors, Pneumatics, Temperature Controllers, Valves, Motors, PLC Modules) so that:
-- the same component is never listed under multiple names,
-- filtering by subsystem is predictable and complete,
-- new entries added from the field stay consistent over time.
-
-### 3. Bilingual Data Model (EN / AR)
-Technicians work in both Arabic and English. Separate English and Arabic name fields, plus bilingual field labels throughout the UI, make the tool usable by the whole crew and make searches succeed in either language.
-
-### 4. Visual Verification as an Error-Prevention Control
-Text descriptions alone can look identical across similar parts. Attaching a **reference photo to every entry** (captured directly through the in-app camera) adds a second, visual check that targets wrong-part selection.
-
-### 5. Traceability & Data Quality by Design
-A **Source (File / Page)** field links each entry back to its manufacturer documentation, and **mandatory Item Code and Image fields** block incomplete records at the point of entry.
-
-### 6. Right-Sized Tooling (Low-Code, 3-Tier Separation)
-I chose **AppSheet + Excel + Google Drive** deliberately: fast to deploy within a 2-month window, cross-platform, and **maintainable by plant staff without specialized development skills**. The engineering value is in the data model, the taxonomy, and the workflow design, not in the amount of code written. Separating UI, data, and asset storage keeps each layer independently replaceable. If the plant later adopts a full CMMS or ERP, the structured schema can migrate cleanly.
-
-### 7. Controlled Field Data Entry
-Add, edit, and delete actions are available to **authorized engineers and technicians**, balancing the speed of in-the-field updates against data quality and governance.
+1. **Offline-first catalog.** Production halls are often network dead zones, so part details and photos are cached and changes sync when the connection returns. (The AI search naturally needs connectivity, so the classic catalog remains the fallback.)
+2. **Standardized naming taxonomy.** A consistent naming convention and fixed category list keep the same component from appearing under multiple names, keep filtering predictable, and give the AI a clean set of official codes to match against.
+3. **Bilingual data model (EN/AR).** Separate English and Arabic fields and bilingual UI labels make searches succeed in either language.
+4. **Visual verification as error prevention.** A reference photo on every entry adds a second check against wrong-part selection.
+5. **Traceability and data quality by design.** A source field links each entry to manufacturer documentation, and mandatory fields block incomplete records.
+6. **Right-sized tooling.** AppSheet + Google Sheets + Google Drive was chosen for fast deployment, cross-platform support, and maintainability by plant staff. The engineering value is in the data model, taxonomy, and workflow design.
+7. **Controlled field data entry.** Add, edit, and delete actions are available only to authorized engineers and technicians.
+8. **AI grounded in the official catalog.** The model does not invent part numbers. It maps a query to existing catalog `Code` values and returns alternatives ranked by closeness, so every AI result can be opened and verified against the part photo and source page. The AI suggests and the technician confirms.
+9. **Multimodal input for real shop-floor conditions.** Technicians often cannot read or type a long model number, and nameplates are often dirty or at odd angles. Letting them photograph the part or its label, alone or with text, removes manual typing from the loop.
+10. **Serverless AI integration.** Google Apps Script bridges AppSheet and the Gemini API with no extra server to host or maintain. The image is read from Drive and sent as Base64 `inline_data`. A lightweight `flash-lite` model was chosen to keep responses fast and costs low for a small user base.
+11. **Secrets management.** The Gemini API key stays in the Apps Script project's protected properties, never in the sheet, the app, or this repository.
+12. **Asynchronous UX with live status.** Because AI calls take a moment, the form shows a live **Status** field and a **Refresh** button, so the user always knows what is happening.
 
 ---
 
 ## Operational Impact
 
-Part identification sits inside the repair timeline, so every minute spent finding a part code adds directly to **Mean Time To Repair (MTTR)**. This project targets that segment, the **Mean Time to Identify (MTTI)** the correct part.
+Part identification sits inside the repair timeline, so every minute spent finding a part code adds to MTTR. This project targets the **Mean Time to Identify (MTTI)** the correct part.
 
 | Before | After |
 |---|---|
-| Search paper files, or ask the storekeeper to look it up on his computer | Search the catalog from the technician's own phone |
-| Part code retrieval took **at least ~20 minutes** (approximate, based on shop-floor practice) | Lookup in **under 5 seconds** |
-| Dependent on file access or on the storekeeper's availability | Self-service, available to all 6 technicians at any time |
-| No visual confirmation, risk of wrong part | Reference photo on every item |
-| Dependent on connectivity or desk access | Offline-capable on the shop floor |
-| English-only or paper-based references | Bilingual EN/AR records |
+| Search paper files, or ask the storekeeper | Search the catalog from the technician's own phone |
+| Part code retrieval took at least ~20 minutes (approximate) | Catalog lookup in seconds |
+| Needed the exact official name or code | **Describe it in plain words, or photograph the part/nameplate, and the AI finds the code** |
+| Dependent on file access or the storekeeper's availability | Self-service, available to all 6 technicians at any time |
+| No visual confirmation, risk of wrong part | Reference photo on every item and every AI result |
+| English-only or paper references | Bilingual EN/AR records and queries |
 | Knowledge held by individuals | Shared catalog of ~500 parts that grows with use |
 
-**Outcomes:**
-- **Reduced MTTI and MTTR contribution:** the identification step drops from a wait of ~20+ minutes to a lookup of a few seconds. These timings are approximate figures from shop-floor practice, not a formal controlled study.
-- **Fewer identification and installation errors** through visual verification.
-- **A living catalog** that grows as technicians add and correct parts directly from the field.
-- **A practical step toward industrial digitalization:** a low-cost tool adopted at the point of work.
+**Outcomes**
+
+- Reduced MTTI and MTTR contribution: identification drops from a ~20+ minute wait to a few seconds. These timings are approximate figures from shop-floor practice, not a formal controlled study.
+- Parts can be identified even when the technician has no code and no official name.
+- Fewer identification and installation errors through visual verification.
+- A living catalog that grows as technicians add and correct parts from the field.
+- A practical step toward industrial digitalization and applied AI at the point of work, built with low-cost tooling.
 
 ---
 
 ## Skills Demonstrated
 
-`Industrial Digitalization` · `Maintenance Engineering` · `MTTR / MTTI Analysis` · `Mobile App Development (No-Code)` · `Relational Data Modeling` · `Systems Architecture` · `Bilingual UX for Industrial Environments` · `Offline-First Design` · `Data Validation & Traceability` · `Independent Project Delivery`
+Industrial Digitalization · Maintenance Engineering · MTTR / MTTI Analysis · Applied AI / LLM Integration · Multimodal (Vision + Text) Prompting · Gemini API · Google Apps Script · Mobile App Development (No-Code) · Relational Data Modeling · Systems Architecture · Bilingual UX for Industrial Environments · Offline-First Design · Data Validation & Traceability · Independent Project Delivery
+
+---
+
+## Confidentiality Disclaimer
+
+This repository is public. All records, part names, item codes, descriptions, and images in the screenshots and examples use sanitized or placeholder data, and identifying codes have been redacted. No real ERP codes, internal inventory quantities, prices, or sensitive warehouse information are included. Catalog size and user count are stated only as general project scale. This case study documents the engineering approach and system design only.
+
 
 ---
 
